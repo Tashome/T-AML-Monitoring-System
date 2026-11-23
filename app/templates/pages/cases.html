@@ -1,0 +1,396 @@
+
+{% extends "base.html" %}
+
+{% block title %}Case Management | AML Monitoring System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .case-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .case-card {
+        background: var(--card-bg, #ffffff);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .case-card h3 {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 10px;
+    }
+
+    .case-card p {
+        font-size: 27px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .case-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .case-toolbar input,
+    .case-toolbar select {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+    }
+
+    .case-table-container {
+        overflow-x: auto;
+    }
+
+    .case-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .case-table th,
+    .case-table td {
+        padding: 13px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+    }
+
+    .case-table th {
+        background: #f8fafc;
+        font-size: 13px;
+    }
+
+    .case-table td {
+        font-size: 13px;
+    }
+
+    .case-action-button {
+        padding: 7px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+    }
+
+    .case-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 18px;
+    }
+
+    .case-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 30px 15px;
+    }
+
+    .case-modal-content {
+        background: white;
+        color: #1f2937;
+        max-width: 850px;
+        margin: auto;
+        padding: 25px;
+        border-radius: 10px;
+    }
+
+    .case-modal-section {
+        margin: 20px 0;
+        padding: 15px;
+        border: 1px solid #e5e7eb;
+        border-radius: 7px;
+    }
+
+    .case-modal-section h3 {
+        margin-bottom: 12px;
+    }
+
+    .case-form-group {
+        margin-bottom: 12px;
+    }
+
+    .case-form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .case-form-group input,
+    .case-form-group select,
+    .case-form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+    }
+
+    .case-form-group textarea {
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .case-modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .case-close-button {
+        float: right;
+        border: none;
+        background: #dc2626;
+        color: white;
+        padding: 7px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .case-message {
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    .case-note {
+        padding: 10px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    @media (max-width: 600px) {
+        .case-modal-content {
+            padding: 15px;
+        }
+
+        .case-toolbar input,
+        .case-toolbar select {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Case Management</h1>
+    <p>Review alerts, manage investigations, and record case activities.</p>
+</div>
+
+<!-- CASE SUMMARY -->
+<div class="case-summary">
+
+    <div class="case-card">
+        <h3>Total Cases</h3>
+        <p id="total-cases">0</p>
+    </div>
+
+    <div class="case-card">
+        <h3>Open Cases</h3>
+        <p id="open-cases">0</p>
+    </div>
+
+    <div class="case-card">
+        <h3>In Progress</h3>
+        <p id="progress-cases">0</p>
+    </div>
+
+    <div class="case-card">
+        <h3>Closed Cases</h3>
+        <p id="closed-cases">0</p>
+    </div>
+
+</div>
+
+
+<!-- CASE FILTERS -->
+<div class="case-toolbar">
+
+    <select id="case-status-filter">
+        <option value="">All Statuses</option>
+        <option value="OPEN">Open</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="CLOSED">Closed</option>
+    </select>
+
+    <select id="case-priority-filter">
+        <option value="">All Priorities</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+    </select>
+
+    <input
+        type="number"
+        id="case-assigned-filter"
+        placeholder="Filter by investigator ID"
+        min="1"
+    >
+
+    <button id="apply-case-filters" class="case-action-button">
+        Apply Filters
+    </button>
+
+    <button id="reset-case-filters" class="case-action-button">
+        Reset
+    </button>
+
+</div>
+
+
+<!-- CASE TABLE -->
+<div class="case-table-container">
+
+    <table class="case-table">
+
+        <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Title</th>
+                <th>Alert ID</th>
+                <th>Rule</th>
+                <th>Account</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="cases-table-body">
+            <tr>
+                <td colspan="9">Loading cases...</td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- PAGINATION -->
+<div class="case-pagination">
+
+    <button id="previous-case-page" class="case-action-button">
+        Previous
+    </button>
+
+    <span id="case-page-information">Page 1 of 1</span>
+
+    <button id="next-case-page" class="case-action-button">
+        Next
+    </button>
+
+</div>
+
+
+<!-- CASE DETAILS MODAL -->
+<div id="case-modal" class="case-modal">
+
+    <div class="case-modal-content">
+
+        <button id="close-case-modal" class="case-close-button">
+            Close
+        </button>
+
+        <h2>Case Investigation Details</h2>
+
+        <div id="case-details">
+            Select a case to view its details.
+        </div>
+
+
+        <!-- CASE UPDATE SECTION -->
+        <div class="case-modal-section">
+
+            <h3>Update Case</h3>
+
+            <div class="case-form-group">
+                <label for="update-case-priority">Priority</label>
+                <select id="update-case-priority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                </select>
+            </div>
+
+            <div class="case-form-group">
+                <label for="update-case-status">Status</label>
+                <select id="update-case-status">
+                    <option value="OPEN">Open</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+            <div class="case-form-group" id="case-assignment-group">
+
+                <label for="update-case-assignee">
+                    Assign Investigator
+                </label>
+
+                <select id="update-case-assignee">
+                    <option value="">Loading investigators...</option>
+                </select>
+
+            </div>
+            <div class="case-form-group">
+                <label for="case-resolution">Resolution</label>
+                <textarea
+                    id="case-resolution"
+                    placeholder="Enter investigation findings and resolution..."
+                ></textarea>
+            </div>
+
+            <button id="save-case-update" class="case-action-button">
+                Save Changes
+            </button>
+
+        </div>
+
+
+        <!-- INVESTIGATION NOTES -->
+        <div class="case-modal-section">
+
+            <h3>Investigation Notes</h3>
+
+            <div id="case-notes-list">
+                No notes available.
+            </div>
+
+            <div class="case-form-group">
+                <label for="new-case-note">Add Investigation Note</label>
+                <textarea
+                    id="new-case-note"
+                    placeholder="Record an investigation observation..."
+                ></textarea>
+            </div>
+
+            <button id="add-case-note" class="case-action-button">
+                Add Note
+            </button>
+
+        </div>
+
+        <div id="case-action-message" class="case-message"></div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cases.js') }}"></script>
+{% endblock %}

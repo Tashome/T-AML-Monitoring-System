@@ -1,0 +1,237 @@
+
+{% extends "base.html" %}
+
+{% block title %}Link Analysis{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analysis-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .analysis-form {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        align-items: end;
+    }
+
+    .analysis-form label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+    }
+
+    .analysis-form input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+    }
+
+    .analysis-form button {
+        padding: 11px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+    }
+
+    .analysis-summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .summary-item {
+        background: white;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+    }
+
+    .summary-item h3 {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .summary-item p {
+        font-size: 22px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .analysis-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .analysis-table th,
+    .analysis-table td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+    }
+
+    .analysis-table th {
+        background: #f8fafc;
+    }
+
+    .direction-outgoing {
+        color: #dc2626;
+        font-weight: bold;
+    }
+
+    .direction-incoming {
+        color: #16a34a;
+        font-weight: bold;
+    }
+
+    #analysis-message {
+        margin: 15px 0;
+    }
+
+    @media (max-width: 768px) {
+        .analysis-form,
+        .analysis-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Link Analysis</h1>
+    <p>Explore direct relationships between financial accounts.</p>
+</div>
+
+<!-- ACCOUNT SEARCH -->
+<div class="analysis-card">
+
+    <h2>Account Relationship Analysis</h2>
+
+    <form id="link-analysis-form" class="analysis-form">
+
+        <div>
+            <label for="account-id">Account ID</label>
+            <input
+                type="text"
+                id="account-id"
+                placeholder="Example: ACC-100"
+                required
+            >
+        </div>
+
+        <div>
+            <label for="start-date">Start Date</label>
+            <input type="datetime-local" id="start-date">
+        </div>
+
+        <div>
+            <label for="end-date">End Date</label>
+            <input type="datetime-local" id="end-date">
+        </div>
+
+        <button type="submit" id="analyze-button">
+            Analyze Account
+        </button>
+
+    </form>
+
+    <div id="analysis-message"></div>
+
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="analysis-summary">
+
+    <div class="summary-item">
+        <h3>Total Counterparties</h3>
+        <p id="total-counterparties">0</p>
+    </div>
+
+    <div class="summary-item">
+        <h3>Total Transactions</h3>
+        <p id="total-transactions">0</p>
+    </div>
+
+    <div class="summary-item">
+        <h3>Incoming Amount</h3>
+        <p id="incoming-amount">0</p>
+    </div>
+
+    <div class="summary-item">
+        <h3>Outgoing Amount</h3>
+        <p id="outgoing-amount">0</p>
+    </div>
+
+</div>
+
+<!-- ACCOUNT RELATIONSHIP DIAGRAM -->
+<div class="analysis-card">
+
+    <h2>Account Relationship Diagram</h2>
+
+    <p>
+        Visual representation of direct account connections.
+    </p>
+
+    <div id="link-diagram"
+         style="width: 50%; overflow-x: auto;">
+
+        <p>Search for an account to display its relationships.</p>
+
+    </div>
+
+</div>
+
+<!-- RELATIONSHIP TABLE -->
+<div class="analysis-card">
+
+    <h2>Direct Account Relationships</h2>
+
+    <div class="table-container">
+
+        <table class="analysis-table">
+
+            <thead>
+                <tr>
+                    <th>Counterparty</th>
+                    <th>Direction</th>
+                    <th>Transactions</th>
+                    <th>Currency</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+
+            <tbody id="link-table-body">
+                <tr>
+                    <td colspan="5">
+                        Search for an account to view relationships.
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/link_analysis.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AML Monitoring System{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🛡️</div>
+            <h2>AML</h2>
+            <p>Monitoring System</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="/" class="nav-link">
+                <span style="font-size: 16px;">⌂</span> Dashboard
+            </a>
+
+            <a href="/transactions-page" class="nav-link">
+                <span style="font-size: 16px;">▤</span> Transactions
+            </a>
+            <a href="#" class="nav-link" id="run-aml-rules-menu">
+                <span style="font-size: 16px;">▶</span> Run AML Rules
+            </a>
+
+            <a href="/alerts-page" class="nav-link">
+                <span style="font-size: 16px;">⚠</span> Alerts
+            </a>
+
+            <a href="/cases-page" class="nav-link">
+                <span style="font-size: 16px;">▣</span> Cases
+            </a>
+            <a href="/link-analysis-page" class="nav-link">
+                <span style="font-size: 16px;">🔗</span> Link Analysis
+            </a>
+            <a href="/audit-logs-page" class="nav-link">
+                <span style="font-size: 16px;">📋</span> Audit Logs
+            </a>
+            <a href="/users-page" class="nav-link">
+                <span style="font-size: 16px;">♟</span> Users
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+
+            <div class="search-box" id="global-search-container">
+
+                <span>⌕</span>
+
+                <input
+                    type="text"
+                    id="global-search-input"
+                    placeholder="Search transactions, alerts or cases..."
+                    autocomplete="off"
+                    aria-label="Search transactions, alerts or cases"
+                    aria-controls="global-search-results"
+                    aria-expanded="false"
+                >
+
+                <div
+                    id="global-search-results"
+                    class="search-results"
+                    hidden
+                    role="region"
+                    aria-live="polite"
+                ></div>
+
+            </div>
+
+
+            <div class="user-area">
+
+                <!-- Notification icon -->
+                <span class="notification">🔔</span>
+
+                <!-- Current logged-in user -->
+
+                <strong>
+                    {{ current_user.username if current_user.is_authenticated else 'Guest' }}
+                </strong>
+
+                <!-- Logout button -->
+                <button type="button" id="logout-button" class="logout-button">
+                    Log out
+                </button>
+
+            </div>
+
+        </header>
+
+        <section class="page-content">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='js/base.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

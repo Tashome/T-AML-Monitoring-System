@@ -1,0 +1,196 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | AML Monitoring System{% endblock %}
+
+{% block content %}
+
+
+<div class="page-heading">
+
+    <div>
+        <h1>AML Monitoring Dashboard</h1>
+        <p>Real-time monitoring and investigation overview</p>
+    </div>
+
+    <div class="dashboard-actions">
+
+        <button
+            type="button"
+            id="run-aml-rules-btn"
+            class="btn btn-primary"
+        >
+            ⚙ Run AML Rules
+        </button>
+
+        <div class="date-label">
+            📅 <span id="current-date">Dashboard overview</span>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- AML Rule Execution Result Panel -->
+<div id="aml-run-result" class="aml-run-result" hidden>
+
+    <div class="aml-run-result-header">
+        <h3>AML Rule Execution Result</h3>
+        <span id="aml-run-status">Completed</span>
+    </div>
+
+    <p id="aml-run-time"></p>
+    <!-- AML execution error message -->
+    <p id="aml-run-error"
+        class="aml-run-error"
+        role="alert"
+        hidden>
+    </p>
+
+    <div class="aml-run-stats">
+
+        <div class="aml-run-stat">
+            <span>Transactions Analyzed</span>
+            <strong id="aml-transactions-analyzed">0</strong>
+        </div>
+
+        <div class="aml-run-stat">
+            <span>Rules Checked</span>
+            <strong id="aml-rules-checked">0</strong>
+        </div>
+
+        <div class="aml-run-stat">
+            <span>New Alerts Created</span>
+            <strong id="aml-alerts-created">0</strong>
+        </div>
+
+    </div>
+
+</div>
+<!-- Summary cards -->
+<div class="summary-grid">
+
+    <div class="summary-card blue">
+        <div class="summary-icon">⇄</div>
+        <div>
+            <h2 id="transaction-count">0</h2>
+            <p>Total Transactions</p>
+        </div>
+    </div>
+
+    <div class="summary-card green">
+        <div class="summary-icon">⚠</div>
+        <div>
+            <h2 id="open-alerts">0</h2>
+            <p>Open Alerts</p>
+        </div>
+    </div>
+
+    <div class="summary-card purple">
+        <div class="summary-icon">▣</div>
+        <div>
+            <h2 id="open-cases">0</h2>
+            <p>Open Cases</p>
+        </div>
+    </div>
+
+    <div class="summary-card orange">
+        <div class="summary-icon">$</div>
+        <div>
+            <h2 id="high-value-count">0</h2>
+            <p>High-Value Transactions</p>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="chart-grid">
+
+    <div class="panel trend-panel">
+        <div class="panel-heading">
+            <h3>Transaction Trend</h3>
+            <span>● Total transactions</span>
+        </div>
+
+        <canvas id="transaction-trend-chart"></canvas>
+    </div>
+
+    <div class="panel type-panel">
+        <div class="panel-heading">
+            <h3>Transaction by Type</h3>
+        </div>
+
+        <canvas id="transaction-type-chart"></canvas>
+    </div>
+
+</div>
+
+
+<!-- Tables and AML Rule Execution -->
+<div class="table-grid">
+
+    <!-- Recent Transactions -->
+    <div class="panel">
+        <div class="panel-heading">
+            <h3>Recent Transactions</h3>
+            <a href="/transactions-page">View All →</a>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recent-transactions">
+                    <tr>
+                        <td colspan="6">Loading transactions...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Open Alerts -->
+    <div class="panel">
+        <div class="panel-heading">
+            <h3>Open Alerts</h3>
+            <a href="/alerts-page">View All →</a>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Account</th>
+                        <th>Rule</th>
+                        <th>Risk</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recent-alerts">
+                    <tr>
+                        <td colspan="5">Loading alerts...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="dashboard-error" class="error-message"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

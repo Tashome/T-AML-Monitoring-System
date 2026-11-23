@@ -1,0 +1,256 @@
+
+{% extends "base.html" %}
+
+{% block title %}Alerts Management{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Alerts Management</h1>
+        <p>Monitor, review, and investigate AML alerts.</p>
+    </div>
+</div>
+
+<!-- Alert summary cards -->
+<div class="summary-cards">
+
+    <div class="summary-card">
+        <div class="summary-card-info">
+            <p>Total Alerts</p>
+            <h2 id="total-alerts">0</h2>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-card-info">
+            <p>Open Alerts</p>
+            <h2 id="open-alerts">0</h2>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-card-info">
+            <p>High Severity</p>
+            <h2 id="high-alerts">0</h2>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Alerts table panel -->
+<div class="content-panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>AML Alerts</h2>
+            <p>Review detected suspicious transaction patterns.</p>
+        </div>
+    </div>
+
+
+    <!-- Alert filters -->
+    <div class="filters-container">
+
+        <input
+            type="text"
+            id="account-filter"
+            placeholder="Search account..."
+        >
+
+        <select id="status-filter">
+            <option value="">All Statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="CLOSED">Closed</option>
+        </select>
+
+        <select id="severity-filter">
+            <option value="">All Severities</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+        </select>
+
+        <select id="rule-filter">
+            <option value="">All AML Rules</option>
+            <option value="AML-01">AML-01</option>
+            <option value="AML-02">AML-02</option>
+            <option value="AML-03">AML-03</option>
+            <option value="AML-04">AML-04</option>
+        </select>
+
+        <button id="apply-filters" type="button">
+            Apply Filters
+        </button>
+
+        <button id="reset-filters" type="button">
+            Reset
+        </button>
+
+    </div>
+
+
+    <!-- Alerts table -->
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>Account</th>
+                    <th>AML Rule</th>
+                    <th>Severity</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Detected At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="alerts-table-body">
+                <tr>
+                    <td colspan="8">Loading alerts...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+
+        <button id="previous-page" type="button">
+            Previous
+        </button>
+
+        <span id="page-information">Page 1 of 1</span>
+
+        <button id="next-page" type="button">
+            Next
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- Alert details modal -->
+<div id="alert-modal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Alert Details</h2>
+
+            <button
+                type="button"
+                id="close-alert-modal"
+                class="close-modal"
+            >
+                &times;
+            </button>
+        </div>
+
+
+        <!-- Alert information -->
+        <div id="alert-details">
+
+            <p>Select an alert to view its details.</p>
+
+        </div>
+
+
+        <!-- Matched transactions -->
+        <div class="modal-section">
+
+            <h3>Matched Transactions</h3>
+
+            <div class="table-container">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Sender</th>
+                            <th>Receiver</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alert-transactions-body">
+                        <tr>
+                            <td colspan="6">
+                                No transactions selected.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Alert status management -->
+        <div id="alert-status-section" class="modal-section">
+
+            <h3>Update Alert Status</h3>
+
+            <div class="filters-container">
+
+                <select id="alert-status-select">
+                    <option value="OPEN">Open</option>
+                    <option value="UNDER_REVIEW">Under Review</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+
+                <button
+                    type="button"
+                    id="update-alert-status-button"
+                >
+                    Update Status
+                </button>
+
+            </div>
+
+            <!-- Status update success or error message -->
+            <p id="alert-status-message"></p>
+
+        </div>
+
+
+        <!-- Create investigation case action -->
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                id="create-case-button"
+            >
+                Create Investigation Case
+            </button>
+
+            <p id="alert-action-message"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

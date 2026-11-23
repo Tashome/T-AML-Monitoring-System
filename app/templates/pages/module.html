@@ -1,0 +1,23 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | AML System{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>{{ page_title }}</h3>
+
+    <p style="margin-top: 15px;">
+        This module will be connected to your existing Flask APIs.
+    </p>
+</div>
+
+{% endblock %}

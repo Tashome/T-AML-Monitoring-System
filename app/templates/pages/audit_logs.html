@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+
+{% block title %}Audit Logs - AML Monitoring System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .audit-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .audit-summary-card {
+        background: var(--card-bg, white);
+        border: 1px solid var(--border-color, #e5e7eb);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .audit-summary-card h3 {
+        font-size: 14px;
+        color: var(--text-muted, #6b7280);
+        margin-bottom: 10px;
+    }
+
+    .audit-summary-card p {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .audit-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .audit-filters input,
+    .audit-filters select {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 7px;
+        min-width: 150px;
+    }
+
+    .audit-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .audit-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .audit-table th,
+    .audit-table td {
+        padding: 13px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+    }
+
+    .audit-table th {
+        background: #f8fafc;
+        font-size: 13px;
+    }
+
+    .audit-table td {
+        font-size: 13px;
+    }
+
+    .audit-action {
+        font-weight: 600;
+    }
+
+    .audit-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .audit-pagination button,
+    .audit-filter-button {
+        padding: 9px 15px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    .audit-empty {
+        text-align: center;
+        padding: 25px;
+        color: #6b7280;
+    }
+
+    @media (max-width: 600px) {
+        .audit-pagination {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Audit Logs</h1>
+    <p>Monitor and review system activities and user actions.</p>
+</div>
+
+<!-- Summary cards -->
+<div class="audit-summary-grid">
+
+    <div class="audit-summary-card">
+        <h3>Total Activities</h3>
+        <p id="audit-total-count">0</p>
+    </div>
+
+    <div class="audit-summary-card">
+        <h3>Current Page Records</h3>
+        <p id="audit-page-count">0</p>
+    </div>
+
+    <div class="audit-summary-card">
+        <h3>Unique Actors</h3>
+        <p id="audit-actor-count">0</p>
+    </div>
+
+</div>
+
+<!-- Filters -->
+<div class="section-card">
+
+    <h2>Filter Audit Activities</h2>
+
+    <div class="audit-filters">
+
+        <input
+            type="text"
+            id="audit-action-filter"
+            placeholder="Action (e.g. CASE_UPDATED)"
+        >
+
+        <input
+            type="text"
+            id="audit-entity-filter"
+            placeholder="Entity (e.g. Case)"
+        >
+
+        <input
+            type="number"
+            id="audit-user-filter"
+            placeholder="Actor user ID"
+            min="1"
+        >
+
+        <button
+            type="button"
+            id="apply-audit-filters"
+            class="btn btn-primary"
+        >
+            Apply Filters
+        </button>
+
+        <button
+            type="button"
+            id="reset-audit-filters"
+            class="btn btn-secondary"
+        >
+            Reset
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Audit activity table -->
+<div class="section-card">
+
+    <h2>System Activity History</h2>
+
+    <div class="audit-table-wrapper">
+
+        <table class="audit-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Entity ID</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="audit-table-body">
+
+                <tr>
+                    <td colspan="7" class="audit-empty">
+                        Loading audit records...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="audit-pagination">
+
+        <button
+            type="button"
+            id="previous-audit-page"
+            class="btn btn-secondary"
+        >
+            Previous
+        </button>
+
+        <span id="audit-page-information">
+            Page 1 of 1
+        </span>
+
+        <button
+            type="button"
+            id="next-audit-page"
+            class="btn btn-secondary"
+        >
+            Next
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/audit_logs.js') }}"></script>
+{% endblock %}

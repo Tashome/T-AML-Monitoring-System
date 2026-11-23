@@ -1,0 +1,2 @@
+transaction_id,sender_account,receiver_account,amount,currency,transaction_type,channel,transaction_timestamp
+BATCH-TEST-0001,ACC-TEST-001,ACC-TEST-002,5000.00,ETB,TRANSFER,MOBILE,2026-11-12T09:15:00Z

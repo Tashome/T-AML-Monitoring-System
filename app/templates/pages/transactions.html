@@ -1,0 +1,211 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transactions | AML Monitoring System{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Transactions Management</h1>
+        <p>Monitor and review financial transactions</p>
+    </div>
+</div>
+
+
+<!-- Transaction summary -->
+<div class="transaction-summary">
+
+    <!-- Total transactions: Full width -->
+    <div class="summary-card blue total-summary">
+        <div class="summary-icon">⇄</div>
+        <div>
+            <h2 id="total-transactions">0</h2>
+            <p>Total Transactions</p>
+        </div>
+    </div>
+
+    <!-- Four equal transaction type cards -->
+    <div class="transaction-type-grid">
+
+        <div class="summary-card green">
+            <div class="summary-icon">✓</div>
+            <div>
+                <h2 id="transfer-count">0</h2>
+                <p>Transfers</p>
+            </div>
+        </div>
+
+        <div class="summary-card purple">
+            <div class="summary-icon">↔</div>
+            <div>
+                <h2 id="payment-count">0</h2>
+                <p>Payments</p>
+            </div>
+        </div>
+
+        <div class="summary-card orange">
+            <div class="summary-icon">↓</div>
+            <div>
+                <h2 id="deposit-count">0</h2>
+                <p>Deposits</p>
+            </div>
+        </div>
+
+        <div class="summary-card blue">
+            <div class="summary-icon">↑</div>
+            <div>
+                <h2 id="withdrawal-count">0</h2>
+                <p>Withdrawals</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Search and filters -->
+<div class="panel transaction-filters">
+
+    <h3>Search and Filter Transactions</h3>
+
+    <div class="filter-grid">
+
+        <input
+            type="text"
+            id="transaction-search"
+            placeholder="Search transaction or account ID..."
+        >
+
+        <select id="transaction-type">
+            <option value="">All Transaction Types</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="DEPOSIT">Deposit</option>
+            <option value="WITHDRAWAL">Withdrawal</option>
+            <option value="PAYMENT">Payment</option>
+        </select>
+
+        <input
+            type="text"
+            id="sender-filter"
+            placeholder="Sender account"
+        >
+
+        <input
+            type="text"
+            id="receiver-filter"
+            placeholder="Receiver account"
+        >
+
+        <button id="filter-button">Search</button>
+
+        <button id="reset-button" class="reset-button">
+            Reset
+        </button>
+
+    </div>
+
+</div>
+
+<!-- CSV Transaction Import -->
+<div class="panel csv-import-panel">
+
+    <h3>Import Transactions from CSV</h3>
+
+    <p>
+        Select a CSV file containing transaction records
+        and upload it into the system.
+    </p>
+
+    <form id="csv-upload-form" enctype="multipart/form-data">
+
+        <div class="csv-upload-controls">
+
+            <input
+                type="file"
+                id="csv-file"
+                name="file"
+                accept=".csv,text/csv"
+                required
+            >
+
+            <button type="submit" id="csv-upload-button">
+                Upload CSV
+            </button>
+
+        </div>
+
+    </form>
+
+    <div
+        id="csv-upload-message"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+</div>
+
+<!-- Transaction table -->
+<div class="panel">
+
+    <div class="panel-heading">
+        <h3>Transaction Records</h3>
+        <span id="transaction-results">Loading...</span>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Channel</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactions-table">
+                <tr>
+                    <td colspan="8">Loading transactions...</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="pagination">
+        <button id="previous-page">Previous</button>
+        <span id="page-number">Page 1</span>
+        <button id="next-page">Next</button>
+    </div>
+
+</div>
+
+<!-- Transaction details -->
+<div id="transaction-modal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <div class="panel-heading">
+            <h3>Transaction Details</h3>
+            <button id="close-modal">✕</button>
+        </div>
+
+        <div id="transaction-details"></div>
+
+    </div>
+
+</div>
+
+<div id="transaction-error" class="error-message"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+{% endblock %}
