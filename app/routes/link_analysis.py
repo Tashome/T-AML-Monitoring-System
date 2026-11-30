@@ -122,6 +122,7 @@ def account_links(account_id):
         Transaction.currency
     ).all()
 
+   
     # --------------------------------------------------
     # 6. PREPARE RESPONSE
     # --------------------------------------------------
@@ -173,15 +174,15 @@ def account_links(account_id):
     # --------------------------------------------------
     # 7. RETURN LINK ANALYSIS
     # --------------------------------------------------
-        # Count distinct counterparty accounts.
-        unique_counterparties = len({
-            row.counterparty for row in grouped_results
-        })
 
-        return jsonify({
-            "account_id": account_id,
-            "total_counterparties": unique_counterparties,
-            "total_transactions": total_transactions,
-            "totals_by_direction": totals,
-            "links": links
-        }), 200
+    # Count distinct counterparty accounts
+    unique_counterparties = len({
+        row.counterparty for row in grouped_results
+    })
+    return jsonify({
+        "account_id": account_id,
+        "total_counterparties": unique_counterparties,
+        "total_transactions": total_transactions,
+        "totals_by_direction": totals,
+        "links": links
+    }), 200

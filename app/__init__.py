@@ -131,6 +131,11 @@ def create_app():
     @login_required
     def link_analysis_page():
         return render_template("pages/link_analysis.html")
+    # Timeline Analysis frontend page
+    @app.route("/timeline-page")
+    @login_required
+    def timeline_page():
+        return render_template("pages/timeline.html")
     # Administrator-only User Management page.
     @app.route("/users-page")
     @login_required

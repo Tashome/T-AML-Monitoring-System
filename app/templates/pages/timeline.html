@@ -1,0 +1,745 @@
+
+{% extends "base.html" %}
+
+{% block title %}Timeline Analysis{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================
+       TIMELINE PAGE
+    ========================================= */
+
+    .timeline-page {
+        color: #e4e8f1d3;
+        background: #f9fafb;
+        min-height: 100vh;
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .timeline-page * {
+        box-sizing: border-box;
+    }
+
+    .timeline-header {
+        margin-bottom: 22px;
+    }
+
+    .timeline-header h1 {
+        color: #f9fafb;
+        margin: 0 0 7px;
+        font-size: 25px;
+    }
+
+    .timeline-header p {
+        color: #9ca3af;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    /* =========================================
+       FILTER PANEL
+    ========================================= */
+
+    .timeline-filter-card {
+        background: #ced6dd;
+        border: 1px solid #383a3d;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .timeline-filter-title {
+        color: #f3f4f6;
+        font-size: 15px;
+        margin: 0 0 15px;
+    }
+
+    .timeline-form {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(120px, 1fr)) auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .timeline-form label {
+        display: block;
+        color: #aeb3ba;
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .timeline-form input,
+    .timeline-form select {
+        width: 100%;
+        height: 39px;
+        padding: 8px 10px;
+        color: #f3f4f6;
+        background: #292b2e;
+        border: 1px solid #44474b;
+        border-radius: 6px;
+        outline: none;
+    }
+
+    .timeline-form input:focus,
+    .timeline-form select:focus {
+        border-color: #03160f;
+    }
+
+    .timeline-form input::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+        cursor: pointer;
+    }
+
+    .timeline-load-button {
+        height: 39px;
+        padding: 0 17px;
+        border: none;
+        border-radius: 6px;
+        background: #eee5e5;
+        color: #101a17;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .timeline-load-button:hover {
+        background: #a7bcd1;
+    }
+
+    .timeline-load-button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    #timeline-message {
+        margin-top: 13px;
+        font-size: 13px;
+    }
+
+    /* =========================================
+       SUMMARY
+    ========================================= */
+
+    .timeline-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .timeline-summary-item {
+        background: #222426;
+        border: 1px solid #383a3d;
+        border-radius: 9px;
+        padding: 15px 18px;
+    }
+
+    .timeline-summary-item h3 {
+        color: #9ca3af;
+        font-size: 12px;
+        font-weight: 500;
+        margin: 0 0 9px;
+    }
+
+    .timeline-summary-item p {
+        color: #f9fafb;
+        font-size: 23px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* =========================================
+       MAIN TWO-COLUMN LAYOUT
+    ========================================= */
+
+    .timeline-dashboard {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+        gap: 14px;
+        align-items: stretch;
+    }
+
+    .timeline-panel {
+        background: #222426;
+        border: 1px solid #383a3d;
+        border-radius: 10px;
+        padding: 17px;
+        min-width: 0;
+    }
+
+    .timeline-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .timeline-panel-header h2 {
+        color: #f3f4f6;
+        font-size: 15px;
+        margin: 0;
+    }
+
+    .timeline-panel-subtitle {
+        color: #8b929b;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* =========================================
+       CHART
+    ========================================= */
+
+    .timeline-chart-container {
+        width: 100%;
+        min-height: 390px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .timeline-chart-container svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 350px;
+    }
+
+    .chart-grid-line {
+        stroke: #414347;
+        stroke-width: 1;
+        stroke-dasharray: 2 4;
+    }
+
+    .chart-zero-line {
+        stroke: #777b80;
+        stroke-width: 1.5;
+    }
+
+    .chart-incoming {
+        fill: #00e99a;
+        filter: drop-shadow(0 0 5px rgba(0, 233, 154, .55));
+    }
+
+    .chart-outgoing {
+        fill: #ec3155;
+        filter: drop-shadow(0 0 5px rgba(236, 49, 85, .4));
+    }
+
+    .chart-label {
+        fill: #d1d5db;
+        font-size: 10px;
+    }
+
+    .chart-date {
+        fill: #aeb3ba;
+        font-size: 11px;
+    }
+
+    .chart-empty {
+        display: flex;
+        min-height: 350px;
+        align-items: center;
+        justify-content: center;
+        color: #8b929b;
+        font-size: 13px;
+    }
+
+    /* =========================================
+       TRANSACTION HISTORY TABLE
+    ========================================= */
+
+    .timeline-history-search {
+        width: 100%;
+        height: 37px;
+        padding: 8px 11px;
+        color: #f3f4f6;
+        background: #292b2e;
+        border: 1px solid #44474b;
+        border-radius: 6px;
+        margin-bottom: 13px;
+        outline: none;
+    }
+
+    .timeline-history-search:focus {
+        border-color: #0e0f0f;
+    }
+
+    .timeline-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .timeline-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 440px;
+    }
+
+    .timeline-table th {
+        color: #aeb3ba;
+        font-size: 11px;
+        font-weight: 500;
+        text-align: left;
+        padding: 11px 8px;
+        border-bottom: 1px solid #414347;
+        white-space: nowrap;
+    }
+
+    .timeline-table td {
+        color: #d1d5db;
+        font-size: 11px;
+        padding: 13px 8px;
+        border-bottom: 1px solid #343639;
+        white-space: nowrap;
+    }
+
+    .timeline-table tbody tr:hover {
+        background: #303236;
+    }
+
+    .timeline-table td:last-child,
+    .timeline-table th:last-child {
+        text-align: right;
+    }
+
+    .timeline-direction-badge {
+        display: inline-block;
+        padding: 4px 7px;
+        border-radius: 1px;
+        font-size: 10px;
+        border: 1px solid #45484c;
+    }
+
+    .timeline-direction-badge.incoming {
+        color: #32af85;
+    }
+
+    .timeline-direction-badge.outgoing {
+        color: #962c3d;
+    }
+
+    .timeline-alert-badge {
+        display: inline-block;
+        color: #ffb454;
+        border: 1px solid #77522c;
+        padding: 3px 6px;
+        border-radius: 4px;
+        margin-top: 4px;
+        font-size: 10px;
+    }
+
+    .timeline-transaction-info {
+        color: #858b94;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .timeline-no-results {
+        text-align: center !important;
+        color: #8b929b !important;
+        padding: 30px !important;
+    }
+
+    /* =========================================
+       PAGINATION
+    ========================================= */
+
+    .timeline-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .timeline-pagination span {
+        color: #aeb3ba;
+        font-size: 11px;
+    }
+
+    .timeline-pagination button {
+        padding: 8px 13px;
+        color: #e5e7eb;
+        background: #303236;
+        border: 1px solid #484b50;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .timeline-pagination button:hover:not(:disabled) {
+        background: #3d4146;
+    }
+
+    .timeline-pagination button:disabled {
+        opacity: .35;
+        cursor: not-allowed;
+    }
+
+    /* =========================================
+       RESPONSIVE DESIGN
+    ========================================= */
+
+    @media (max-width: 1100px) {
+        .timeline-form {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .timeline-dashboard {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .timeline-page {
+            padding: 12px;
+        }
+
+        .timeline-form {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .timeline-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .timeline-chart-container {
+            min-height: 280px;
+        }
+    }
+
+    /* =========================================
+    LIGHT AML DASHBOARD THEME
+    ========================================= */
+
+    .timeline-page {
+        background: transparent;
+        color: #1f2937;
+    }
+
+    .timeline-header h1 {
+        color: #1f2937;
+    }
+
+    .timeline-header p {
+        color: #64748b;
+    }
+
+    .timeline-filter-card,
+    .timeline-summary-item,
+    .timeline-panel {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+    }
+
+    .timeline-filter-title,
+    .timeline-panel-header h2 {
+        color: #1f2937;
+    }
+
+    .timeline-panel-subtitle {
+        color: #64748b;
+    }
+
+    .timeline-summary-item h3 {
+        color: #64748b;
+    }
+
+    .timeline-summary-item p {
+        color: #1f2937;
+    }
+
+    /* Form fields */
+
+    .timeline-form label {
+        color: #374151;
+    }
+
+    .timeline-form input,
+    .timeline-form select,
+    .timeline-history-search {
+        background: #ffffff;
+        color: #1f2937;
+        border: 1px solid #d1d5db;
+    }
+
+    .timeline-form input:focus,
+    .timeline-form select:focus,
+    .timeline-history-search:focus {
+        border-color: #2563eb;
+    }
+
+    /* Chart */
+
+    .chart-grid-line {
+        stroke: #e5e7eb;
+    }
+
+    .chart-zero-line {
+        stroke: #94a3b8;
+    }
+
+    .chart-label {
+        fill: #374151;
+    }
+
+    .chart-date {
+        fill: #64748b;
+    }
+
+    /* Transaction table */
+
+    .timeline-table th {
+        color: #64748b;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .timeline-table td {
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .timeline-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .timeline-direction-badge {
+        border-color: #d1d5db;
+    }
+
+    .timeline-no-results,
+    .chart-empty {
+        color: #64748b;
+    }
+
+    /* Pagination */
+
+    .timeline-pagination span {
+        color: #64748b;
+    }
+
+    .timeline-pagination button {
+        color: #374151;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+    }
+
+    .timeline-pagination button:hover:not(:disabled) {
+        background: #f3f4f6;
+    }
+
+    .timeline-pagination button:disabled {
+        opacity: 0.4;
+    }
+
+    /* Keep incoming and outgoing colors */
+
+    .chart-incoming {
+        fill: #00c987;
+    }
+
+    .chart-outgoing {
+        fill: #e33455;
+    }
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="timeline-page">
+
+    <div class="timeline-header">
+        <h1>Transaction Timeline</h1>
+        <p>Chronological investigation of account transaction activities</p>
+    </div>
+
+    <!-- FILTERS -->
+
+    <div class="timeline-filter-card">
+
+        <h2 class="timeline-filter-title">
+            Investigation Filters
+        </h2>
+
+        <form id="timeline-form" class="timeline-form">
+
+            <div>
+                <label for="timeline-account-id">Account ID</label>
+                <input
+                    type="text"
+                    id="timeline-account-id"
+                    placeholder="Enter account ID"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="timeline-start-date">Start Date</label>
+                <input
+                    type="datetime-local"
+                    id="timeline-start-date"
+                >
+            </div>
+
+            <div>
+                <label for="timeline-end-date">End Date</label>
+                <input
+                    type="datetime-local"
+                    id="timeline-end-date"
+                >
+            </div>
+
+            <div>
+                <label for="timeline-direction">Direction</label>
+                <select id="timeline-direction">
+                    <option value="">All Transactions</option>
+                    <option value="INCOMING">Incoming</option>
+                    <option value="OUTGOING">Outgoing</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="timeline-per-page">Records Per Page</label>
+                <select id="timeline-per-page">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+
+            <button
+                type="submit"
+                id="timeline-load-button"
+                class="timeline-load-button"
+            >
+                Analyze
+            </button>
+
+        </form>
+
+        <div id="timeline-message"></div>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+
+    <div class="timeline-summary">
+
+        <div class="timeline-summary-item">
+            <h3>Total Transactions</h3>
+            <p id="timeline-total-transactions">0</p>
+        </div>
+
+        <div class="timeline-summary-item">
+            <h3>Current Page</h3>
+            <p id="timeline-current-page">0</p>
+        </div>
+
+        <div class="timeline-summary-item">
+            <h3>Total Pages</h3>
+            <p id="timeline-total-pages">0</p>
+        </div>
+
+    </div>
+
+
+    <!-- CHART AND TRANSACTION HISTORY -->
+
+    <div class="timeline-dashboard">
+
+        <!-- LEFT: VISUAL TIMELINE -->
+
+        <section class="timeline-panel">
+
+            <div class="timeline-panel-header">
+                <div>
+                    <h2>Transactions Timeline</h2>
+                    <div class="timeline-panel-subtitle">
+                        Incoming and outgoing transaction amounts
+                    </div>
+                </div>
+            </div>
+
+            <div
+                id="timeline-chart"
+                class="timeline-chart-container"
+            >
+                <div class="chart-empty">
+                    Search for an account to display its timeline.
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT: TRANSACTION HISTORY -->
+
+        <section class="timeline-panel">
+
+            <div class="timeline-panel-header">
+                <div>
+                    <h2>Transaction History</h2>
+                    <div class="timeline-panel-subtitle">
+                        Transaction records and associated AML alerts
+                    </div>
+                </div>
+            </div>
+
+            <input
+                type="search"
+                id="timeline-history-search"
+                class="timeline-history-search"
+                placeholder="Search transaction history..."
+                aria-label="Search transaction history"
+            >
+
+            <div
+                id="timeline-list"
+                class="timeline-table-wrapper"
+            >
+                <p class="chart-empty">
+                    No transaction history loaded.
+                </p>
+            </div>
+
+            <div class="timeline-pagination">
+
+                <button
+                    type="button"
+                    id="timeline-previous-button"
+                    disabled
+                >
+                    &larr; Previous
+                </button>
+
+                <span id="timeline-page-information">
+                    Page 0 of 0
+                </span>
+
+                <button
+                    type="button"
+                    id="timeline-next-button"
+                    disabled
+                >
+                    Next &rarr;
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
+{% endblock %}

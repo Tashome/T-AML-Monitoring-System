@@ -53,6 +53,184 @@ const linkTableBody = document.getElementById(
     "link-table-body"
 );
 
+// --------------------------------------------------
+// INVESTIGATION HISTORY ELEMENTS
+// --------------------------------------------------
+
+const historyBackButton = document.getElementById(
+    "history-back-button"
+);
+
+const historyForwardButton = document.getElementById(
+    "history-forward-button"
+);
+
+const investigationHistoryList = document.getElementById(
+    "investigation-history-list"
+);
+
+// --------------------------------------------------
+// INVESTIGATION HISTORY STATE
+// --------------------------------------------------
+
+let investigationHistory = [];
+
+let historyIndex = -1;
+
+// --------------------------------------------------
+// UPDATE INVESTIGATION HISTORY UI
+// --------------------------------------------------
+
+function updateInvestigationHistoryUI() {
+
+    // Update the Back button
+    historyBackButton.disabled = historyIndex <= 0;
+
+    // Update the Forward button
+    historyForwardButton.disabled =
+        historyIndex >= investigationHistory.length - 1;
+
+    // Clear the existing history list
+    investigationHistoryList.innerHTML = "";
+
+    // Show message if history is empty
+    if (investigationHistory.length === 0) {
+
+        investigationHistoryList.innerHTML =
+            "<li>No accounts explored yet.</li>";
+
+        return;
+    }
+
+    // Display every account in the history
+    investigationHistory.forEach((accountId, index) => {
+
+        const listItem = document.createElement("li");
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.textContent = accountId;
+
+        // Highlight the currently explored account
+        if (index === historyIndex) {
+
+            button.classList.add("active-history");
+
+        }
+
+        // Navigate to the selected history entry
+        button.addEventListener("click", function () {
+
+            navigateToHistoryIndex(index);
+
+        });
+
+        listItem.appendChild(button);
+
+        investigationHistoryList.appendChild(listItem);
+
+    });
+
+}
+
+// --------------------------------------------------
+// RECORD ACCOUNT IN INVESTIGATION HISTORY
+// --------------------------------------------------
+
+function recordAccountHistory(accountId) {
+
+    // Ignore empty account IDs
+    if (!accountId) {
+        return;
+    }
+
+    // Avoid recording the same current account twice
+    if (
+        investigationHistory[historyIndex] === accountId
+    ) {
+        return;
+    }
+
+    // Remove forward history if a new path is explored
+    if (historyIndex < investigationHistory.length - 1) {
+
+        investigationHistory = investigationHistory.slice(
+            0,
+            historyIndex + 1
+        );
+
+    }
+
+    // Add the new account
+    investigationHistory.push(accountId);
+
+    // Move the history pointer to the latest entry
+    historyIndex = investigationHistory.length - 1;
+
+    // Refresh the history interface
+    updateInvestigationHistoryUI();
+
+}
+
+// --------------------------------------------------
+// NAVIGATE THROUGH INVESTIGATION HISTORY
+// --------------------------------------------------
+
+function navigateToHistoryIndex(index) {
+
+    // Check whether the requested position is valid
+    if (
+        index < 0 ||
+        index >= investigationHistory.length
+    ) {
+        return;
+    }
+
+    // Update the current history position
+    historyIndex = index;
+
+    // Get the account at the selected history position
+    const accountId = investigationHistory[historyIndex];
+
+    // Load the selected account's analysis
+    loadLinkAnalysis(accountId);
+
+    // Update the history interface
+    updateInvestigationHistoryUI();
+
+}
+
+
+// --------------------------------------------------
+// GO BACK IN INVESTIGATION HISTORY
+// --------------------------------------------------
+
+function goBackInInvestigationHistory() {
+
+    if (historyIndex > 0) {
+
+        navigateToHistoryIndex(historyIndex - 1);
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// GO FORWARD IN INVESTIGATION HISTORY
+// --------------------------------------------------
+
+function goForwardInInvestigationHistory() {
+
+    if (historyIndex < investigationHistory.length - 1) {
+
+        navigateToHistoryIndex(historyIndex + 1);
+
+    }
+
+}
 
 // --------------------------------------------------
 // 2. ESCAPE HTML
@@ -189,7 +367,14 @@ function displayLinks(links) {
         const row = document.createElement("tr");
 
         row.innerHTML = `
-            <td>${escapeHTML(link.counterparty)}</td>
+            <td>
+                <button
+                    type="button"
+                    class="account-link-button"
+                    data-account-id="${escapeHTML(link.counterparty)}">
+                    ${escapeHTML(link.counterparty)}
+                </button>
+            </td>
 
             <td class="${directionClass}">
                 ${escapeHTML(link.direction)}
@@ -206,6 +391,14 @@ function displayLinks(links) {
                 )}
             </td>
         `;
+        // Make the account ID button clickable
+        row.querySelector(".account-link-button")
+            .addEventListener("click", function () {
+
+                const selectedAccount = this.dataset.accountId;
+
+                navigateToAccount(selectedAccount);
+            });
 
         linkTableBody.appendChild(row);
     });
@@ -334,24 +527,30 @@ function renderLinkDiagram(data) {
             />
         `;
 
-        // Draw counterparty node.
+        // Draw clickable counterparty node.
         svg += `
             <rect
+                class="account-node"
+                data-account-id="${escapeHTML(link.counterparty)}"
                 x="${counterpartyX - 130}"
                 y="${nodeY - 35}"
                 width="260"
                 height="70"
                 rx="10"
                 fill="${color}"
+                style="cursor: pointer;"
             />
 
             <text
+                class="account-node-label"
+                data-account-id="${escapeHTML(link.counterparty)}"
                 x="${counterpartyX}"
                 y="${nodeY + 6}"
                 text-anchor="middle"
                 fill="white"
                 font-size="17"
-                font-weight="bold">
+                font-weight="bold"
+                style="cursor: pointer;">
                 ${escapeHTML(link.counterparty)}
             </text>
         `;
@@ -401,8 +600,36 @@ function renderLinkDiagram(data) {
     svg += "</svg>";
 
     diagram.innerHTML = svg;
-}
 
+    // Make SVG account nodes clickable
+    diagram.querySelectorAll(
+        ".account-node, .account-node-label"
+    ).forEach(node => {
+
+        node.addEventListener("click", function () {
+
+            const selectedAccount = this.dataset.accountId;
+
+            navigateToAccount(selectedAccount);
+        });
+    });
+}
+// --------------------------------------------------
+// 7.1 NAVIGATE TO SELECTED ACCOUNT
+// --------------------------------------------------
+
+function navigateToAccount(accountId) {
+
+    if (!accountId) {
+        return;
+    }
+
+    // Update the account input
+    accountIdInput.value = accountId;
+
+    // Load the selected account's relationships
+    loadLinkAnalysis(accountId);
+}
 // --------------------------------------------------
 // 8. RESET SUMMARY
 // --------------------------------------------------
@@ -502,6 +729,9 @@ async function loadLinkAnalysis(accountId) {
         // Success message
         analysisMessage.textContent =
             `Analysis completed successfully for ${data.account_id}.`;
+        
+        // Record successful account investigation
+        recordAccountHistory(data.account_id);
 
     } catch (error) {
 
@@ -550,3 +780,26 @@ linkAnalysisForm.addEventListener("submit", function(event) {
     // Run account analysis
     loadLinkAnalysis(accountId);
 });
+
+// --------------------------------------------------
+// HISTORY NAVIGATION BUTTON EVENTS
+// --------------------------------------------------
+
+historyBackButton.addEventListener("click", function () {
+
+    goBackInInvestigationHistory();
+
+});
+
+
+historyForwardButton.addEventListener("click", function () {
+
+    goForwardInInvestigationHistory();
+
+});
+
+// --------------------------------------------------
+// INITIALIZE INVESTIGATION HISTORY
+// --------------------------------------------------
+
+updateInvestigationHistoryUI();
