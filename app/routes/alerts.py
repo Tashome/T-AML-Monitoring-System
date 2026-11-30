@@ -144,10 +144,7 @@ def get_alerts():
 
 @alerts_bp.route("/<int:alert_id>", methods=["PATCH"])
 @login_required
-@role_required(
-    "Administrator",
-    "Analyst/Investigator"
-)
+@role_required("Administrator")
 def update_alert_status(alert_id):
 
     # 1. Get the JSON request body.

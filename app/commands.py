@@ -63,9 +63,9 @@ def register_commands(app):
         )
 
         # Apply a minimum password length.
-        if len(password) < 4:
+        if len(password) < 12:
             db.session.rollback()
-            click.echo("Password must contain at least 4 characters.")
+            click.echo("Password must contain at least 12 characters.")
             return
 
         # Find the Administrator role.

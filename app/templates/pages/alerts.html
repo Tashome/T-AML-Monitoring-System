@@ -142,38 +142,40 @@
 <!-- Alert details modal -->
 <div id="alert-modal" class="modal hidden">
 
-    <div class="modal-content">
+    <div class="modal-content alert-modal-content">
 
-        <div class="modal-header">
-            <h2>Alert Details</h2>
+        <!-- Modal header -->
+        <div class="modal-header alert-modal-header">
+            <div>
+                <h2>Alert Details</h2>
+                <p>Review alert information and related transactions.</p>
+            </div>
 
             <button
                 type="button"
                 id="close-alert-modal"
                 class="close-modal"
+                aria-label="Close alert details"
             >
                 &times;
             </button>
         </div>
 
-
         <!-- Alert information -->
-        <div id="alert-details">
-
+        <div id="alert-details" class="alert-details-section">
             <p>Select an alert to view its details.</p>
-
         </div>
 
-
         <!-- Matched transactions -->
-        <div class="modal-section">
+        <div class="modal-section alert-transactions-section">
 
-            <h3>Matched Transactions</h3>
+            <div class="section-heading">
+                <h3>Matched Transactions</h3>
+                <p>Transactions associated with this alert.</p>
+            </div>
 
-            <div class="table-container">
-
+            <div class="table-container alert-transactions-table">
                 <table class="data-table">
-
                     <thead>
                         <tr>
                             <th>Transaction ID</th>
@@ -192,20 +194,20 @@
                             </td>
                         </tr>
                     </tbody>
-
                 </table>
-
             </div>
 
         </div>
 
-
         <!-- Alert status management -->
-        <div id="alert-status-section" class="modal-section">
+        <div id="alert-status-section" class="modal-section alert-status-section">
 
-            <h3>Update Alert Status</h3>
+            <div class="section-heading">
+                <h3>Update Alert Status</h3>
+                <p>Change the current investigation status.</p>
+            </div>
 
-            <div class="filters-container">
+            <div class="alert-status-controls">
 
                 <select id="alert-status-select">
                     <option value="OPEN">Open</option>
@@ -222,14 +224,14 @@
 
             </div>
 
-            <!-- Status update success or error message -->
             <p id="alert-status-message"></p>
 
         </div>
 
+        <!-- Modal footer actions -->
+        <div class="modal-actions alert-modal-actions">
 
-        <!-- Create investigation case action -->
-        <div class="modal-actions">
+            <p id="alert-action-message"></p>
 
             <button
                 type="button"
@@ -237,8 +239,6 @@
             >
                 Create Investigation Case
             </button>
-
-            <p id="alert-action-message"></p>
 
         </div>
 

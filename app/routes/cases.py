@@ -78,7 +78,7 @@ def case_response(case):
 
 @cases_bp.route("/from-alert/<int:alert_id>", methods=["POST"])
 @login_required
-@role_required("Administrator", "Analyst/Investigator")
+@role_required("Administrator")
 def create_case(alert_id):
 
     alert = db.session.get(Alert, alert_id)

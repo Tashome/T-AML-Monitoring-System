@@ -961,7 +961,6 @@ td {
 }
 
 .summary-cards .summary-card:hover {
-    transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(6, 29, 80, 0.08);
 }
 
@@ -1078,119 +1077,239 @@ td {
     padding: 15px 0 0;
 }
 
-/* Alert details modal */
+
+/* =====================================================
+   ALERT DETAILS MODAL - PROFESSIONAL DESIGN
+===================================================== */
+
 #alert-modal {
-    align-items: flex-start;
-    overflow-y: auto;
-    padding: 30px 15px;
-    backdrop-filter: blur(2px);
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
 }
 
-#alert-modal .modal-content {
+#alert-modal.hidden {
+    display: none;
+}
+
+/* Modal container */
+#alert-modal .alert-modal-content {
+    position: relative;
     width: 100%;
-    max-width: 1000px;
-    margin: auto;
-    padding: 28px;
-    border: 1px solid #e0e7f5;
+    max-width: 1100px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
     border-radius: 14px;
-    box-shadow: 0 15px 50px rgba(6, 29, 80, 0.20);
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
 }
 
-/* Alert information cards */
-#alert-details .alert-information {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+/* Header */
+#alert-modal .alert-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e5e7eb;
 }
 
-#alert-details .alert-information p {
+#alert-modal .alert-modal-header h2 {
     margin: 0;
-    padding: 13px 15px;
-    background: #fbfcff;
-    border: 1px solid #e0e7f5;
+    font-size: 23px;
+    font-weight: 700;
+    color: #172033;
+}
+
+#alert-modal .alert-modal-header p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Close button */
+#alert-modal .close-modal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
     border-radius: 8px;
-    overflow-wrap: anywhere;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#alert-modal .close-modal:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* Alert information */
+#alert-modal .alert-details-section {
+    padding: 20px;
+    margin-bottom: 25px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
 }
 
 /* Modal sections */
 #alert-modal .modal-section {
-    margin-top: 22px;
-    padding: 22px;
-    background: #fbfcff;
-    border: 1px solid #e0e7f5;
-    border-radius: 10px;
+    margin-top: 25px;
+    padding-top: 22px;
+    border-top: 1px solid #e5e7eb;
 }
 
-#alert-modal .modal-section h3 {
-    margin-bottom: 18px;
+#alert-modal .section-heading {
+    margin-bottom: 16px;
 }
 
-/* Matched transactions table */
-#alert-modal .table-container {
-    background: #ffffff;
-    border: 1px solid #e0e7f5;
-    border-radius: 8px;
+#alert-modal .section-heading h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+#alert-modal .section-heading p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Transactions table */
+#alert-modal .alert-transactions-table {
+    width: 100%;
     overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
 }
 
-#alert-modal .data-table {
+#alert-modal .alert-transactions-table .data-table {
+    width: 100%;
     min-width: 750px;
+    border-collapse: collapse;
 }
 
-/* Modal action section */
-#alert-modal .modal-actions {
-    margin-top: 22px;
-    padding: 20px;
-    background: #fbfcff;
-    border: 1px solid #e0e7f5;
-    border-radius: 10px;
+/* Status controls */
+#alert-modal .alert-status-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-/* Button disabled state */
-#alert-modal button:disabled,
-.pagination-container button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+#alert-modal .alert-status-controls select {
+    min-width: 190px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
 }
 
-/* Responsive layout */
+#alert-modal #update-alert-status-button {
+    min-height: 42px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#alert-modal #update-alert-status-button:hover {
+    background: #1d4ed8;
+}
+
+/* Status messages */
+#alert-modal #alert-status-message,
+#alert-modal #alert-action-message {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+/* Modal footer */
+#alert-modal .alert-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+#alert-modal #create-case-button {
+    min-height: 42px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 7px;
+    background: #0f766e;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#alert-modal #create-case-button:hover {
+    background: #115e59;
+}
+
+/* Responsive design */
 @media (max-width: 768px) {
-    .summary-cards {
-        grid-template-columns: 1fr;
+
+    #alert-modal {
+        padding: 12px;
     }
 
-    .content-panel {
-        padding: 16px;
-    }
-
-    .content-panel > .filters-container {
-        padding: 14px;
-    }
-
-    #alert-details .alert-information {
-        grid-template-columns: 1fr;
-    }
-
-    #alert-modal .modal-content {
+    #alert-modal .alert-modal-content {
+        max-height: 95vh;
         padding: 18px;
     }
 
-    #alert-modal .modal-section,
-    #alert-modal .modal-actions {
-        padding: 15px;
+    #alert-modal .alert-modal-header h2 {
+        font-size: 20px;
+    }
+
+    #alert-modal .alert-status-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #alert-modal .alert-status-controls select,
+    #alert-modal #update-alert-status-button {
+        width: 100%;
+    }
+
+    #alert-modal .alert-modal-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #alert-modal #create-case-button {
+        width: 100%;
     }
 }
 
-@media (max-width: 480px) {
-    .pagination-container {
-        justify-content: center;
-        gap: 8px;
-    }
-
-    .pagination-container button {
-        padding: 8px 11px;
-    }
-}
 /* =====================================
    ALERT FILTERS
 ===================================== */
